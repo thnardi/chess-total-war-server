@@ -63,6 +63,7 @@ export class GameState {
       PlayerColor.BLUE,
       { x: 1, y: this.boardSize - 3 }
     );
+    
     this.createUnit(
       UnitType.LIGHT_CAVALRY,
       PlayerColor.BLUE,

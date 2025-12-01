@@ -39,7 +39,27 @@ Crie um arquivo `.env` (opcional):
 ```
 PORT=3000
 CLIENT_URL=http://localhost:5173
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=chess_user
+DB_PASSWORD=chess_password
+DB_NAME=chess_total_war
 ```
+
+## Executando com Docker Compose
+
+O projeto inclui um `docker-compose.yml` que configura MySQL, phpMyAdmin e o servidor:
+
+```bash
+docker-compose up -d
+```
+
+Isso iniciará:
+- MySQL na porta 3306
+- phpMyAdmin na porta 8080 (acesse http://localhost:8080)
+- Servidor Node.js na porta 3000
+
+As migrations são executadas automaticamente na inicialização do servidor.
 
 ## Funcionalidades
 
@@ -48,16 +68,43 @@ CLIENT_URL=http://localhost:5173
 - ✅ Sincronização em tempo real via WebSockets
 - ✅ Distribuição automática de jogadores (BLUE/RED)
 - ✅ Validação de regras (posição válida, propriedade de unidades)
+- ✅ Sistema de turnos com limite de 60 segundos
+- ✅ Persistência de jogos e turnos no banco de dados MySQL
+- ✅ Sistema de migrations para gerenciar esquema do banco
 
 ## Estrutura
 
 ```
 chess-total-war-server/
 ├── src/
-│   ├── index.ts      # Servidor Express + Socket.io
-│   └── GameState.ts  # Lógica do jogo
+│   ├── index.ts         # Servidor Express + Socket.io
+│   ├── GameState.ts     # Lógica do jogo
+│   ├── GameManager.ts   # Gerenciamento de jogos e turnos
+│   ├── database.ts      # Configuração do banco de dados
+│   └── migrations.ts    # Sistema de migrations
+├── migrations/          # Arquivos SQL de migrations
+│   ├── 001_create_games_table.sql
+│   ├── 002_create_turns_table.sql
+│   └── 003_create_turn_states_table.sql
 ├── shared/
-│   └── types.ts      # Tipos compartilhados
-└── ...
+│   └── types.ts         # Tipos compartilhados
+├── docker-compose.yml   # Configuração Docker
+└── Dockerfile          # Imagem Docker do servidor
 ```
+
+## Sistema de Turnos
+
+O servidor implementa um sistema de turnos onde:
+- Cada turno tem duração máxima de 60 segundos
+- Os turnos alternam entre os jogadores (BLUE e RED)
+- Cada turno é registrado no banco de dados com horário de início e término
+- O estado do jogo é salvo no banco a cada turno
+- O servidor envia atualizações de tempo restante a cada segundo
+
+## Banco de Dados
+
+O sistema utiliza MySQL para persistência:
+- **games**: Armazena informações dos jogos
+- **turns**: Armazena informações de cada turno (início, fim, duração)
+- **turn_states**: Armazena snapshots do estado do jogo em cada turno
 
